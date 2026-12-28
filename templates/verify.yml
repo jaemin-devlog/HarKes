@@ -1,5 +1,6 @@
 # 모델 호출 없이 검사만 실행한다. 구독 인증이나 API 키를 넣지 않는다.
-# pull_request 이벤트의 checkout은 PR과 대상 브랜치를 합친 커밋을 받는다.
+# pull_request 이벤트의 checkout은 PR과 대상 브랜치를 합친 커밋을 받는다. verify.sh가 출력하는 커밋이 실제 검사 대상이다.
+# 필수 검사로 쓸 job에는 if 조건을 달지 않는다. 건너뛴 job은 성공으로 보고된다.
 name: verify
 on:
   pull_request:

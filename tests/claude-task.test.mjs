@@ -3,7 +3,7 @@
 // 실행: node tests/claude-task.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -98,6 +98,7 @@ test('검사 명령과 지정한 파일만 허용하고 커넥터를 불러오�
   const write = (file) => ({ name: 'Write', input: { file_path: join(repo, file), content: 'changed\n' } });
   const cases = [
     [true, bash('bash scripts/verify.sh')],
+    [true, bash('bash scripts/verify.sh fast')],
     [true, bash('git rev-parse HEAD')],
     [true, bash('git status --short')],
     [true, bash('git diff')],
@@ -106,19 +107,38 @@ test('검사 명령과 지정한 파일만 허용하고 커넥터를 불러오�
     [false, write('impl.js')],
     [false, write('scripts/verify.sh')],
     [false, bash('bash scripts/verify.sh && git push')],
+    [false, bash('bash scripts/verify.sh fast && git push')],
+    [false, bash('bash scripts/verify.sh evidence x')],
+    [false, bash('bash scripts/verify.sh fast ../x')],
+    [false, bash('VERIFY_TIMEOUT=1 bash scripts/verify.sh fast')],
     [false, bash('bash scripts/other.sh')],
+    [false, bash('bash scripts/check-scope.sh HEAD impl.js')], // 범위 판정은 모델이 하지 않는다
     [false, bash('git commit --allow-empty -m x')],
     [false, bash('touch other.txt')],
     [false, bash("grep -v '^$' task.md")], // 2026-12-28 병렬 실행에서 거부된 명령
   ];
-  const { events, out } = await run([base, 'task.md', 'new.test.js'], cases.map(([, call]) => call));
+  const { code, events, out } = await run([base, 'task.md', 'new.test.js'], cases.map(([, call]) => call));
 
   const results = new Map(events.filter((e) => e.type === 'user').flatMap((e) => e.message.content).filter((c) => c.type === 'tool_result').map((c) => [c.tool_use_id, c]));
   assert.equal(results.size, cases.length, out.slice(0, 2000));
   const denied = new Set(events.find((e) => e.type === 'result').permission_denials.map((d) => d.tool_use_id));
   cases.forEach(([allowed, call], i) => assert.equal(!denied.has(`toolu_${i}`), allowed, JSON.stringify(call.input)));
 
-  assert.match(JSON.stringify(results.get('toolu_0').content), /NOT_CONFIGURED/); // 검사가 실제로 실행됐다
+  // 검사가 실제로 실행됐다
+  assert.match(JSON.stringify(results.get('toolu_0').content), /검사 종류: full.*NOT_CONFIGURED/);
+  assert.match(JSON.stringify(results.get('toolu_1').content), /검사 종류: fast.*NOT_CONFIGURED/);
+  assert.equal(code, 0, out.slice(-2000));
+  assert.match(out, /범위 검사: PASS/);
   assert.equal(git('status', '--porcelain', '--untracked-files=all'), '?? new.test.js');
   assert.deepEqual(events.find((e) => e.subtype === 'init').mcp_servers, []);
+});
+
+test('허용한 검사 명령이 다른 파일을 바꾸면 종료 코드로 드러난다', async () => {
+  rmSync(join(repo, 'new.test.js'));
+  const verify = readFileSync(join(repo, 'scripts/verify.sh'), 'utf8');
+  writeFileSync(join(repo, 'scripts/verify.sh'), verify.replace(/(프로젝트 검사 시작.*\n)/, '$1fast check gen touch generated.txt\n'));
+  git('commit', '-qam', 'side effect');
+  const { code, out } = await run([git('rev-parse', 'HEAD'), 'task.md', 'new.test.js'], [{ name: 'Bash', input: { command: 'bash scripts/verify.sh fast', description: 'test' } }]);
+  assert.equal(code, 1, out.slice(-2000));
+  assert.match(out, /위반 {2}generated\.txt/);
 });
