@@ -96,6 +96,7 @@ trap 'blocked=1; summary+=("FAIL  설정 오류  필수  $LINENO번째 줄을 �
 fast check verify bash tests/verify.test.sh
 fast check gates bash tests/gates.test.sh
 check permissions node tests/claude-task.test.mjs # 실제 claude CLI가 필요하다
+check probe false
 # --- 프로젝트 검사 끝 ---
 trap - ERR
 
