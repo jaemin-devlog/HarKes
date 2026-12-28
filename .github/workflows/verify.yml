@@ -15,5 +15,4 @@ jobs:
           node-version: 26.15.1
           package-manager-cache: false
       - run: npm install --global @anthropic-ai/claude-code@2.1.352
-      - run: bash tests/verify.test.sh
-      - run: node tests/claude-task.test.mjs
+      - run: bash scripts/verify.sh

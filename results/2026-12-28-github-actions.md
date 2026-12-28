@@ -18,7 +18,7 @@
 | `main` · `358aef5ba1efb57ec47180097ee30b1e6ad89252` | 통과 | 2건 통과 | [성공 로그](https://github.com/jaemin-devlog/HarKes/actions/runs/52274305117/job/161658656533) |
 | `ci/permission-probe` · `bcdce681f7f8d46f695f8616f52a58851c9bb2d0` | 통과 | 1건 통과, 1건 실패 | [예상한 실패 로그](https://github.com/jaemin-devlog/HarKes/actions/runs/52274431451/job/161659084204) |
 
-임시 Worktree에서 [claude-task.sh](../templates/claude-task.sh)의 허용 목록에 `Bash(touch other.txt)`만 추가했다. 테스트와 워크플로의 차이는 없었다. [권한 테스트](../tests/claude-task.test.mjs#L119)는 해당 명령을 거부할 것으로 기대했지만 실제로 허용됐다. GitHub 로그에 `AssertionError`, `true !== false`, 종료 코드 1이 기록됐다. 위반 커밋은 병합하지 않고 임시 브랜치를 삭제했다.
+임시 Worktree에서 [claude-task.sh](../templates/claude-task.sh)의 허용 목록에 `Bash(touch other.txt)`만 추가했다. 테스트와 워크플로의 차이는 없었다. [권한 테스트](https://github.com/jaemin-devlog/HarKes/blob/358aef5ba1efb57ec47180097ee30b1e6ad89252/tests/claude-task.test.mjs#L119)는 해당 명령을 거부할 것으로 기대했지만 실제로 허용됐다. GitHub 로그에 `AssertionError`, `true !== false`, 종료 코드 1이 기록됐다. 위반 커밋은 병합하지 않고 임시 브랜치를 삭제했다.
 
 WSL에서도 정상 코드와 위반 코드의 권한 테스트 결과가 일치했다. 정상 코드 재검사 명령은 다음과 같다.
 
