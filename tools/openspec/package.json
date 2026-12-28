@@ -1,0 +1,10 @@
+{
+  "name": "openspec-pinned",
+  "private": true,
+  "dependencies": {
+    "@fission-ai/openspec": "2.4.2"
+  },
+  "overrides": {
+    "tar": "8.2.3"
+  }
+}
