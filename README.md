@@ -148,3 +148,5 @@ bash scripts/verify.sh
 - `permissions`: 실제 `claude`의 권한 판정. Claude Code를 올릴 때마다 다시 확인한다
 
 `templates/verify.sh`를 고치면 `scripts/verify.sh`에도 같은 내용을 반영한다. 검사 목록 외에 차이가 있으면 `verify`가 실패한다. 구현과 검증 기록은 [results/2026-12-28-verification-harness.md](results/2026-12-28-verification-harness.md)에 있다.
+
+[GitHub PR 검증 기록](results/2026-12-28-github-pr.md)에서 정상 PR의 통과와 필수 검사 실패·미실행 시 CI가 실패한 로그를 확인할 수 있다. 현재 `main`에는 필수 상태 검사가 설정돼 있지 않다.
